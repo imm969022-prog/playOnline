@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎄 Новогодняя Игровая — онлайн</title>
+<style>
+:root{
+  --bg1:#0b1d3a; --bg2:#12315a; --panel:rgba(255,255,255,.07); --panel2:rgba(255,255,255,.12);
+  --border:rgba(255,255,255,.16); --text:#eaf2ff; --dim:#a9c1e8; --gold:#ffb347;
+  --red:#d7263d; --green:#2a9d8f; --blue:#4a7fd4;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{height:100%}
+body{
+  font-family:"PT Sans", Arial, sans-serif; color:var(--text); min-height:100vh;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2) 60%,#1c4d86);
+  background-attachment:fixed; overflow-x:hidden;
+}
+#snow{position:fixed; inset:0; pointer-events:none; z-index:5; overflow:hidden}
+#snow span{position:absolute; top:-5vh; color:rgba(255,255,255,.75); animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+header{
+  padding:14px 20px; text-align:center; position:relative; z-index:6;
+  background:linear-gradient(180deg,rgba(10,25,50,.85),rgba(10,25,50,.35));
+  border-bottom:1px solid var(--border);
+}
+header h1{font-size:clamp(20px,4vw,30px); color:var(--gold); text-shadow:0 2px 8px rgba(0,0,0,.5)}
+header p{color:var(--dim); font-size:14px; margin-top:2px}
+main{max-width:1100px; margin:0 auto; padding:18px 14px 60px; position:relative; z-index:6}
+section.screen{display:none; animation:pop .25s ease}
+section.screen.active{display:block}
+@keyframes pop{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+.card{
+  background:var(--panel); border:1px solid var(--border); border-radius:14px;
+  padding:18px; margin-bottom:16px; backdrop-filter:blur(4px);
+}
+h2{font-size:20px; margin-bottom:12px; color:var(--gold)}
+label{display:block; font-size:14px; color:var(--dim); margin:10px 0 4px}
+input[type=text],input[type=password],select,textarea{
+  width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+  background:rgba(0,0,0,.28); color:var(--text); font-size:16px; outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+.btn{
+  display:inline-block; border:none; cursor:pointer; font:inherit; font-size:16px;
+  padding:11px 20px; border-radius:12px; color:#fff; background:var(--blue);
+  transition:transform .12s, box-shadow .12s, filter .12s;
+}
+.btn:hover{transform:translateY(-1px); filter:brightness(1.12)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+.btn.red{background:var(--red)} .btn.green{background:var(--green)} .btn.ghost{background:transparent; border:1px solid var(--border)}
+.btn.big{width:100%; padding:16px; font-size:18px; margin:8px 0}
+.row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+.gamepick{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px}
+.gopt{
+  border:2px solid var(--border); border-radius:12px; padding:12px; cursor:pointer;
+  background:rgba(0,0,0,.2); text-align:center; transition:.15s;
+}
+.gopt:hover{border-color:var(--gold)}
+.gopt.sel{border-color:var(--gold); background:rgba(255,179,71,.14); box-shadow:0 0 0 2px rgba(255,179,71,.3)}
+.gopt .gi{width:46px; height:46px; margin:0 auto 6px; display:block}
+.gopt b{display:block; font-size:16px}
+.gopt small{color:var(--dim)}
+.pcard{
+  display:flex; align-items:center; gap:12px; border:1px solid var(--border); border-radius:12px;
+  padding:12px 14px; margin-bottom:10px; cursor:pointer; background:rgba(0,0,0,.18); transition:.15s;
+}
+.pcard:hover{border-color:var(--gold); background:rgba(255,179,71,.1)}
+.pcard .gi{width:34px; height:34px; flex:none}
+.pcard b{font-size:17px} .pcard small{color:var(--dim); display:block}
+.badge{display:inline-block; padding:2px 10px; border-radius:20px; font-size:12px; background:var(--panel2); border:1px solid var(--border)}
+#party-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+#party-head h2{margin:0}
+#layout{display:grid; grid-template-columns:1fr 300px; gap:14px}
+@media (max-width:800px){#layout{grid-template-columns:1fr}}
+#chatbox{display:flex; flex-direction:column; max-height:70vh; position:sticky; top:10px}
+#chatlog{flex:1; overflow-y:auto; min-height:200px; padding:6px}
+.msg{padding:6px 8px; border-radius:10px; margin-bottom:6px; background:rgba(0,0,0,.25); font-size:14px}
+.msg b{color:var(--gold)}
+.msg.sys{color:var(--dim); font-style:italic; background:none}
+#toast{
+  position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(80px);
+  background:rgba(20,35,60,.95); border:1px solid var(--gold); color:var(--text);
+  padding:12px 20px; border-radius:12px; z-index:60; transition:transform .25s; max-width:90vw; text-align:center;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:50; padding:16px}
+.overlay.show{display:flex}
+.overlay .card{max-width:420px; width:100%; margin:0}
+/* ---- Ходилка ---- */
+#board{
+  position:relative; width:100%; aspect-ratio:2/1; border-radius:14px; overflow:hidden;
+  border:2px solid var(--gold); background:linear-gradient(160deg,#dfe9f5,#b9cfe8);
+  touch-action:manipulation; user-select:none;
+}
+#board photo,#board img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.cell{
+  position:absolute; border-radius:10px; border:2px solid #33507a; background:linear-gradient(180deg,#f4f8ff,#cfe0f2);
+  color:#1a2c4e; font-weight:bold; display:flex; align-items:center; justify-content:center; font-size:13px;
+  box-shadow:0 2px 4px rgba(0,0,0,.25); cursor:pointer; z-index:2;
+}
+.cell .fx{position:absolute; bottom:-2px; right:0; font-size:11px}
+.cell.start{background:linear-gradient(180deg,#ffe08a,#f4b73f)} .cell.finish{background:linear-gradient(180deg,#9be7a8,#3fbf63)}
+.cell.plus2{border-color:#2a9d8f} .cell.minus2{border-color:#d7263d}
+.cell.skip{background:linear-gradient(180deg,#ffd0c4,#f0876b)} .cell.extra{background:linear-gradient(180deg,#c9f2a8,#83c95a)}
+#arrowsvg{position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none}
+.pawns{position:absolute; z-index:3; pointer-events:none}
+.pawn{position:absolute; width:16px; height:16px; border-radius:50%; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.wtools{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0}
+.wtools .btn{padding:8px 12px; font-size:14px}
+.wtools .btn.on{outline:3px solid var(--gold)}
+#dice{font-size:44px; width:70px; height:70px; line-height:70px; text-align:center; background:#fff; color:#1a2c4e; border-radius:12px; display:inline-block; font-weight:bold}
+#dice.rolling{animation:shake .4s}
+@keyframes shake{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.legend{font-size:13px; color:var(--dim); margin-top:8px}
+/* ---- Морской бой ---- */
+.sea-wrap{display:flex; gap:18px; flex-wrap:wrap; justify-content:center}
+.sea{border-collapse:collapse}
+.sea td{width:32px; height:32px; border:1px solid rgba(255,255,255,.35); text-align:center; cursor:pointer; font-size:16px; background:rgba(9,40,80,.55)}
+.sea td:hover{background:rgba(255,179,71,.25)}
+.sea.dead td{cursor:default}
+.sea.miss{color:#8fd4ff; font-weight:bold}
+.sea.hit{background:#d7263d !important; color:#fff}
+.sea.sunk{background:#7a1424 !important; color:#ffd9d9}
+.sea.ship{background:linear-gradient(180deg,#9db6d4,#5f7d9e)}
+.sea-title{text-align:center; margin-bottom:6px; font-weight:bold}
+@media (max-width:640px){.sea td{width:8.5vw; height:8.5vw; font-size:12px}}
+/* ---- Шахматы ---- */
+.chess{display:grid; grid-template-columns:repeat(8,1fr); width:min(92vw,480px); margin:0 auto; border:3px solid #6b4a1f; border-radius:8px; overflow:hidden}
+.csq{aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:clamp(22px,5.4vw,36px); cursor:pointer; position:relative}
+.csq.l{background:#eef3f9} .csq.d{background:#9db6cf}
+.csq.sel{box-shadow:inset 0 0 0 3px var(--gold)}
+.csq.mv::after{content:""; position:absolute; width:26%; height:26%; border-radius:50%; background:rgba(42,157,143,.55)}
+.csq.lastmv{box-shadow:inset 0 0 0 3px rgba(255,179,71,.55)}
+.wp{color:#fff; text-shadow:0 0 3px #000,0 0 6px #000}
+.bp{color:#151515; text-shadow:0 0 2px #fff}
+#chess-status{text-align:center; font-size:17px; margin:10px 0; min-height:24px}
+/* ---- Сказка ---- */
+#story-last3{font-size:20px; background:rgba(0,0,0,.3); border-radius:10px; padding:14px; margin-bottom:10px; min-height:56px}
+#story-last3 .dots{color:var(--dim)}
+#story-full{white-space:pre-wrap; line-height:1.6; background:rgba(0,0,0,.25); padding:16px; border-radius:12px; font-size:17px}
+.winner{
+  text-align:center; padding:24px; border-radius:14px; margin-bottom:14px;
+  background:linear-gradient(160deg,rgba(255,179,71,.25),rgba(215,38,61,.25)); border:2px solid var(--gold); font-size:22px;
+}
+.foot{color:var(--dim); font-size:12px; text-align:center; margin-top:26px}
+::-webkit-scrollbar{width:8px} ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25); border-radius:4px}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<header>
+  <h1>🎄 Новогодняя Игровая 🎁</h1>
+  <p>ходилка-бродилка · морской бой · шахматы · общая сказка — играйте онлайн с друзьями</p>
+</header>
+<main>
+<section id="sc-menu" class="screen active">
+  <div class="card">
+    <h2>Добро пожаловать!</h2>
+    <label for="nick">Как тебя зовут (имя в игре)</label>
+    <input type="text" id="nick" maxlength="20" placeholder="Например, Снегурочка">
+    <div style="height:14px"></div>
+    <button class="btn red big" id="btn-create">Создать партию</button>
+    <button class="btn green big" id="btn-join">Присоединиться к игре</button>
+    <button class="btn ghost big" id="btn-settings">⚙️ Настройки подключения</button>
+    <p class="legend">Партии синхронизируются онлайн: создай игру и позови друзей — они увидят её в списке и подключатся по ссылке на эту страницу.</p>
+  </div>
+</section>
+<section id="sc-create" class="screen">
+  <div class="card">
+    <h2>Новая партия</h2>
+    <label for="c-name">Название партии</label>
+    <input type="text" id="c-name" maxlength="40" placeholder="Например: Новогоднее путешествие">
+    <label>Игра</label>
+    <div class="gamepick" id="c-games"></div>
+    <div id="c-story-count" style="display:none">
+      <label for="c-story-n">Сколько предложений в сказке (решает создатель)</label>
+      <select id="c-story-n">
+        <option>3</option><option>4</option><option selected>5</option><option>6</option>
+        <option>7</option><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option>
+      </select>
+    </div>
+    <label for="c-pw">Пароль партии (необязательно — тогда войти можно без пароля)</label>
+    <input type="password" id="c-pw" maxlength="30" placeholder="Оставь пустым, если пароль не нужен">
+    <label for="c-max">Сколько игроков могут присоединиться (включая тебя)</label>
+    <select id="c-max">
+      <option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option>
+    </select>
+    <div style="height:16px"></div>
+    <div class="row">
+      <button class="btn red" id="c-go">Создать партию</button>
+      <button class="btn ghost" id="c-back">Назад</button>
+    </div>
+  </div>
+</section>
+<section id="sc-join" class="screen">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Активные партии</h2>
+      <button class="btn ghost" id="j-refresh">Обновить</button>
+    </div>
+    <p class="legend" style="margin-top:8px">🔒 — нужен пароль. Партии живут, пока в них кто-то есть.</p>
+    <div id="j-list"></div>
+    <button class="btn ghost" id="j-back">Назад</button>
+  </div>
+</section>
+<section id="sc-party" class="screen">
+  <div id="party-head">
+    <h2 id="p-title"></h2>
+    <span class="badge" id="p-game"></span>
+    <span class="badge" id="p-players"></span>
+    <span style="flex:1"></span>
+    <button class="btn ghost" id="p-leave">Выйти</button>
+  </div>
+  <div class="winner" id="p-winner" style="display:none"></div>
+  <div id="layout">
+    <div id="game-area"></div>
+    <div class="card" id="chatbox">
+      <h2 style="font-size:16px">💬 Чат</h2>
+      <div id="chatlog"></div>
+      <div class="row" style="margin-top:8px">
+        <input type="text" id="chat-in" maxlength="200" placeholder="Сообщение…" style="flex:1">
+        <button class="btn green" id="chat-send">➤</button>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="overlay" id="ov-pass">
+  <div class="card">
+    <h2>Пароль партии</h2>
+    <input type="password" id="join-pw" placeholder="Введи пароль">
+    <div class="row" style="margin-top:12px">
+      <button class="btn green" id="join-pw-go">Войти</button>
+      <button class="btn ghost" id="join-pw-cancel">Отмена</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="ov-set">
+  <div class="card">
+    <h2>⚙️ Настройки</h2>
+    <p class="legend">Ключ уже встроен в игру и работает у всех по умолчанию. Здесь можно указать свой личный токен GitHub — он сохранится только в твоём браузере.</p>
+    <label for="set-token">Свой токен (необязательно)</label>
+    <input type="password" id="set-token" placeholder="ghp_…">
+    <div class="row" style="margin-top:12px">
+      <button class="btn green" id="set-save">Сохранить</button>
+      <button class="btn ghost" id="set-close">Закрыть</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+</main>
+<script>
+
+"use strict";
+/* ================= КОНФИГУРАЦИЯ ================= */
+const CONFIG = {
+  repo: 'imm969022-prog/playOnline',
+  dir: 'parties',
+  ttlMin: 15
+};
+/* Ключ встроен по умолчанию и работает у всех игроков.
+   Если он перестанет действовать — создай новый на github.com и впиши сюда. */
+const BUILTIN_TOKEN = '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';
+
+let myPid = localStorage.getItem('po_pid') || (localStorage.setItem('po_pid', Math.random().toString(36).slice(2,10)), localStorage.getItem('po_pid'));
+let myNick = localStorage.getItem('po_nick') || '';
+let party = null;          // текущая партия (локальная копия)
+let joinTarget = null;     // партия, в которую входим с паролем
+let pollTimer = null, listTimer = null;
+let myLastBeat = 0;
+
+/* ================= МЕЛКИЕ УТИЛИТЫ ================= */
+const $ = id => document.getElementById(id);
+function toast(msg, ms){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), ms||2600);
+}
+function hash(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))>>>0; return h.toString(36); }
+function esc(s){ return s; } // для textContent-подхода не нужна
+function show(id){
+  document.querySelectorAll('section.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function nowMin(){ return Date.now()/60000; }
+
+/* Снег */
+(function(){
+  const box = $('snow');
+  const n = 40;
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');
+    s.textContent='❄';
+    s.style.left = Math.random()*100+'vw';
+    s.style.fontSize = (8+Math.random()*16)+'px';
+    s.style.opacity = 0.35+Math.random()*0.5;
+    s.style.animationDuration = (7+Math.random()*10)+'s';
+    s.style.animationDelay = (-Math.random()*15)+'s';
+    box.appendChild(s);
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) box.style.display='none';
+})();
+
+/* ================= GITHUB API ================= */
+const API='https://api.github.com';
+function ghPath(p){ return API + '/repos/' + CONFIG.repo + '/' + p; }
+async function ghApi(path, opts){
+  opts = opts||{};
+  const headers = {'Accept':'application/vnd.github+json'};
+  const tok = localStorage.getItem('po_token') || BUILTIN_TOKEN;
+  if (tok) headers['Authorization'] = 'Bearer ' + tok;
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  const r = await fetch(ghPath(path), Object.assign({headers}, opts));
+  return r;
+}
+async function listPartyFiles(){
+  const r = await ghApi('contents/' + CONFIG.dir);
+  if (!r.ok) return [];
+  const arr = await r.json();
+  return Array.isArray(arr) ? arr.filter(f=>f.name.endsWith('.json')) : [];
+}
+async function fetchPartyFile(name){
+  const r = await ghApi('contents/' + CONFIG.dir + '/' + name);
+  if (!r.ok) return null;
+  const j = await r.json();
+  let obj;
+  try { obj = JSON.parse(decodeURIComponent(escape(atob((j.content||'').replace(/\s/g,''))))); } catch(e){ return null; }
+  obj._sha = j.sha;
+  return obj;
+}
+async function putPartyFile(name, data){
+  let sha = null;
+  const old = await ghApi('contents/' + CONFIG.dir + '/' + name);
+  if (old.ok) sha = (await old.json()).sha;
+  const r = await ghApi('contents/' + CONFIG.dir + '/' + name, {
+    method:'PUT',
+    body: JSON.stringify({message:'игра: ' + name, content: btoa(unescape(encodeURIComponent(JSON.stringify(data)))), sha: sha||undefined})
+  });
+  if (!r.ok) { const e = await r.json().catch(()=>({})); throw new Error(e.message || ('GitHub: ' + r.status)); }
+  return true;
+}
+async function deletePartyFile(name, sha){
+  const r = await ghApi('contents/' + CONFIG.dir + '/' + name, {
+    method:'DELETE',
+    body: JSON.stringify({message:'партия завершена: ' + name, sha: sha})
+  });
+  return r.ok || r.status === 404;
+}
+
+/* ================= СПИСОК ПАРТИЙ ================= */
+async function refreshList(){
+  const box = $('j-list');
+  box.innerHTML = '<p class="legend">Загружаю…</p>';
+  let files;
+  try { files = await listPartyFiles(); } catch(e){ box.innerHTML='<p class="legend">Не удалось загрузить список: '+e.message+'</p>'; return; }
+  const parties = (await Promise.all(files.map(f=>fetchPartyFile(f.name)))).filter(Boolean);
+  const alive = [];
+  for (const p of parties){
+    const last = Math.max(...p.players.map(pl=>pl.lastSeen||0), p.created||0);
+    if (nowMin()*60000 - last < CONFIG.ttlMin*60000) alive.push(p);
+    else if (p._sha && p._name) deletePartyFile(p._name, p._sha).catch(()=>{}); // зачистка заброшенных
+  }
+  box.innerHTML = '';
+  if (!alive.length){ box.innerHTML = '<p class="legend">Пока никто не играет. Создай свою партию! 🎅</p>'; return; }
+  alive.sort((a,b)=>(b.created||0)-(a.created||0));
+  for (const p of alive){
+    const div = document.createElement('div');
+    div.className = 'pcard';
+    const lock = p.pw ? ' 🔒' : '';
+    const info = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = p.name + lock;
+    const s = document.createElement('small'); s.textContent = GAMES[p.game].label + ' · игроков: ' + p.players.length + '/' + p.max + ' · создал: ' + (p.host||'?');
+    info.appendChild(b); info.appendChild(s);
+    const icon = document.createElement('span'); icon.innerHTML = GAMES[p.game].icon; icon.firstChild && (icon.firstChild.setAttribute('width','34'), icon.firstChild.setAttribute('height','34'));
+    div.appendChild(icon); div.appendChild(info);
+    div.addEventListener('click', ()=>tryJoin(p));
+    box.appendChild(div);
+  }
+}
+function tryJoin(p){
+  if (p.players.some(pl=>pl.pid===myPid)) { enterParty(p, p.pw ? true : false); return; }
+  if (p.players.length >= p.max){ toast('В этой партии уже все места заняты'); return; }
+  if (p.pw){ joinTarget = p; $('join-pw').value=''; $('ov-pass').classList.add('show'); $('join-pw').focus(); }
+  else enterParty(p, false);
+}
+async function confirmJoin(){
+  const pw = $('join-pw').value;
+  const p = joinTarget;
+  $('ov-pass').classList.remove('show');
+  if (!p) return;
+  if (hash(pw) !== p.pw){ toast('Неверный пароль ❄'); return; }
+  enterParty(p, false);
+}
+async function enterParty(p, passive){
+  if (!passive && !p.players.some(pl=>pl.pid===myPid)){
+    if (p.players.length >= p.max){ toast('Мест больше нет'); return; }
+    p.players.push({pid:myPid, nick:myNick||'Игрок', host:false, lastSeen:nowMin()*60000});
+    p.chat.push({sys:true, text:(myNick||'Игрок') + ' присоединился 🎉', t:Date.now()});
+    try { await putPartyFile(p._name, p); } catch(e){ toast('Не удалось войти: ' + e.message); return; }
+  }
+  party = p;
+  startGameEngine(p);
+  show('sc-party');
+  renderParty();
+  startPoll();
+}
+function leaveParty(){
+  stopPoll();
+  if (!party) { show('sc-menu'); return; }
+  const p = party;
+  party = null;
+  const me = p.players.find(pl=>pl.pid===myPid);
+  if (me){
+    p.players = p.players.filter(pl=>pl.pid!==myPid);
+    p.chat.push({sys:true, text:me.nick + ' вышел', t:Date.now()});
+    putPartyFile(p._name, p).catch(()=>{});
+  }
+  show('sc-menu');
+}
+
+/* ================= ЦИКЛ СИНХРОНИЗАЦИИ ================= */
+async function startPoll(){
+  stopPoll();
+  pollTimer = setInterval(pollOnce, 3000);
+  pollOnce();
+}
+function stopPoll(){ if (pollTimer) clearInterval(pollTimer); pollTimer=null; }
+async function pollOnce(){
+  if (!party) return;
+  let remote;
+  try { remote = await fetchPartyFile(party._name); } catch(e){ return; }
+  if (!remote){ // файл удалили — партия завершена
+    toast('Партия завершена 🎄');
+    stopPoll(); party = null; show('sc-menu'); return;
+  }
+  if (remote.v !== party.v){ party = remote; startGameEngine(party); renderParty(); return; }
+  // пульс присутствия раз в минуту
+  if (Date.now() - myLastBeat > 60000){
+    myLastBeat = Date.now();
+    const me = party.players.find(pl=>pl.pid===myPid);
+    if (me) { me.lastSeen = nowMin()*60000; saveParty().catch(()=>{}); }
+  }
+}
+async function saveParty(){
+  if (!party) return;
+  party._w = (party._w||0)+1;
+  try { await putPartyFile(party._name, party); }
+  catch(e){
+    // конфликт: кто-то записал раньше — подтягиваем свежую версию
+    const remote = await fetchPartyFile(party._name).catch(()=>null);
+    if (remote){ party = remote; startGameEngine(party); renderParty(); }
+  }
+}
+
+/* ================= ЧАТ ================= */
+function renderChat(){
+  const log = $('chatlog');
+  log.innerHTML = '';
+  (party.chat||[]).slice(-60).forEach(m=>{
+    const d = document.createElement('div');
+    if (m.sys){ d.className='msg sys'; d.textContent = m.text; }
+    else { d.className='msg'; const b=document.createElement('b'); b.textContent = (m.nick||'?')+': '; d.appendChild(b); d.appendChild(document.createTextNode(m.text)); }
+    log.appendChild(d);
+  });
+  log.scrollTop = log.scrollHeight;
+}
+$('chat-send').addEventListener('click', sendChat);
+$('chat-in').addEventListener('keydown', e=>{ if(e.key==='Enter') sendChat(); });
+async function sendChat(){
+  const inp = $('chat-in'); const text = inp.value.trim();
+  if (!text || !party) return;
+  inp.value='';
+  party.chat.push({nick:myNick||'Игрок', text:text, t:Date.now()});
+  renderChat();
+  await saveParty();
+}
+
+/* ================= МЕНЮ И СОЗДАНИЕ ================= */
+const GAMES = {
+  walk:  {label:'Ходилка-бродилка', icon:'<svg viewBox="0 0 48 48"><rect x="4" y="14" width="40" height="24" rx="4" fill="#2a9d8f"/><circle cx="16" cy="26" r="5" fill="#fff"/><circle cx="30" cy="26" r="5" fill="#fff"/><circle cx="23" cy="19" r="5" fill="#fff"/><text x="23" y="12" font-size="10" text-anchor="middle" fill="#ffb347">🎲</text></svg>'},
+  sea:   {label:'Морской бой', icon:'<svg viewBox="0 0 48 48"><path d="M6 30h36l-6 10H12z" fill="#4a7fd4"/><rect x="21" y="12" width="3" height="18" fill="#8a6a3b"/><path d="M24 13h12l-12 10z" fill="#d7263d"/><circle cx="14" cy="34" r="2" fill="#fff"/><circle cx="34" cy="34" r="2" fill="#fff"/></svg>'},
+  chess: {label:'Шахматы', icon:'<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="36" rx="4" fill="#6b4a1f"/><rect x="9" y="11" width="30" height="30" fill="#eef3f9"/><path d="M18 34v-4l3-3v-4l-3-2 3-6h6l3 6-3 2v4l3 3v4z" fill="#151515"/></svg>'},
+  story: {label:'Общая сказка', icon:'<svg viewBox="0 0 48 48"><rect x="10" y="8" width="28" height="34" rx="4" fill="#f4f8ff"/><path d="M10 12c6-4 12 4 18 0v-4H10z" fill="#d7263d"/><path d="M16 22h16M16 28h16M16 34h10" stroke="#4a7fd4" stroke-width="2.5" stroke-linecap="round"/></svg>'}
+};
+let pickedGame = 'walk';
+
+(function initMenu(){
+  const wrap = $('c-games');
+  Object.keys(GAMES).forEach(key=>{
+    const d = document.createElement('div');
+    d.className = 'gopt' + (key==='walk' ? ' sel' : '');
+    d.innerHTML = GAMES[key].icon + '<b>' + GAMES[key].label + '</b><small>' +
+      ({walk:'с конструктором поля', sea:'расставляй и стреляй', chess:'с матами и рокировкой', story:'пишите вслепую по очереди'})[key] + '</small>';
+    d.addEventListener('click', ()=>{
+      wrap.querySelectorAll('.gopt').forEach(x=>x.classList.remove('sel'));
+      d.classList.add('sel'); pickedGame = key;
+      $('c-story-count').style.display = key==='story' ? '' : 'none';
+    });
+    wrap.appendChild(d);
+  });
+  $('nick').value = myNick;
+  $('nick').addEventListener('change', ()=>{ myNick=$('nick').value.trim(); localStorage.setItem('po_nick', myNick); });
+  $('btn-create').addEventListener('click', ()=>show('sc-create'));
+  $('btn-join').addEventListener('click', ()=>{ show('sc-join'); refreshList(); });
+  $('btn-settings').addEventListener('click', ()=>{ $('set-token').value = localStorage.getItem('po_token')||''; $('ov-set').classList.add('show'); });
+  $('set-save').addEventListener('click', ()=>{ const v=$('set-token').value.trim(); if(v) localStorage.setItem('po_token',v); else localStorage.removeItem('po_token'); $('ov-set').classList.remove('show'); toast('Настройки сохранены'); });
+  $('set-close').addEventListener('click', ()=>$('ov-set').classList.remove('show'));
+  $('c-back').addEventListener('click', ()=>show('sc-menu'));
+  $('j-back').addEventListener('click', ()=>show('sc-menu'));
+  $('j-refresh').addEventListener('click', refreshList);
+  $('join-pw-go').addEventListener('click', confirmJoin);
+  $('join-pw-cancel').addEventListener('click', ()=>{ $('ov-pass').classList.remove('show'); joinTarget=null; });
+  $('p-leave').addEventListener('click', leaveParty);
+  $('c-go').addEventListener('click', createParty);
+})();
+
+async function createParty(){
+  myNick = $('nick').value.trim(); localStorage.setItem('po_nick', myNick);
+  const name = $('c-name').value.trim() || ('Партия ' + (myNick||'Игрока'));
+  const pw = $('c-pw').value;
+  const max = parseInt($('c-max').value, 10);
+  const p = {
+    name: name, game: pickedGame, pw: pw ? hash(pw) : '',
+    max: max, host: myNick||'Игрок', created: Date.now(), v: 1,
+    players: [{pid:myPid, nick:myNick||'Игрок', host:true, lastSeen:nowMin()*60000}],
+    chat: [], state: {}
+  };
+  if (pickedGame === 'story') p.state.storyTotal = parseInt($('c-story-n').value,10);
+  const fname = 'party-' + Date.now().toString(36) + '.json';
+  p._name = fname;
+  try { await putPartyFile(fname, p); } catch(e){ toast('Не удалось создать партию: ' + e.message); return; }
+  party = p;
+  startGameEngine(p);
+  show('sc-party');
+  renderParty();
+  startPoll();
+  toast('Партия создана! Зови друзей 🎄');
+}
+
+/* ================= РЕНДЕР ПАРТИИ ================= */
+function renderParty(){
+  if (!party) return;
+  $('p-title').textContent = party.name;
+  $('p-game').textContent = GAMES[party.game].label;
+  $('p-players').textContent = '👥 ' + party.players.length + '/' + party.max;
+  renderChat();
+  if (party.state && party.state.winner != null){
+    const box = $('p-winner');
+    box.style.display = '';
+    if (party.state.winner === -1) box.textContent = '📖 Сказка готова! Партия закрыта.';
+    else { const w = party.players[party.state.winner]; box.textContent = '🏆 Победа: ' + (w ? w.nick : '?') + '! Партия закрыта. 🎄'; }
+  } else $('p-winner').style.display = 'none';
+  if (party.game==='walk') renderWalk();
+  else if (party.game==='sea') renderSea();
+  else if (party.game==='chess') renderChess();
+  else if (party.game==='story') renderStory();
+}
+function isMyTurn(){
+  if (!party) return false;
+  if (party.state.winner != null) return false;
+  const order = party.players;
+  const idx = order.findIndex(pl=>pl.pid===myPid);
+  return party.state.turn === idx;
+}
+function myIndex(){ return party.players.findIndex(pl=>pl.pid===myPid); }
+async function winGame(){
+  party.state.winner = party.state.turn;
+  party.chat.push({sys:true, text:'🏆 Победа за ' + (party.players[party.state.turn]||{}).nick + '! Партия закрывается.', t:Date.now()});
+  renderParty();
+  await saveParty();
+  setTimeout(async ()=>{
+    try { const s = await ghApi('contents/' + CONFIG.dir + '/' + party._name); if (s.ok) await deletePartyFile(party._name, (await s.json()).sha); } catch(e){}
+  }, 4000);
+}
+
+/* ================= ХОДИЛКА: состояние и конструктор ================= */
+const COLS = 12, ROWS = 6;
+function newWalkState(){ return {built:false, bg:{type:'clean'}, cells:[], arrows:[], turn:0, pawns:{}, done:{}}; }
+
+function buildTemplate(st){
+  // серпантин 60 клеток снизу вверх, как на новогоднем поле
+  const cells = [];
+  for (let row=ROWS-1; row>=0; row--){
+    const cellsInRow = 12;
+    if (row % 2 === (ROWS-1) % 2){ for(let c=0;c<cellsInRow;c++) cells.push({c,r:row}); }
+    else { for(let c=cellsInRow-1;c>=0;c--) cells.push({c,r:row}); }
+  }
+  cells.splice(60); // 60 клеток: 5 рядов по 12
+  st.cells = cells.map((pos,i)=>({c:pos.c, r:pos.r, fx: i===0 ? 'start' : 'none'}));
+  const fxPool = ['plus2','plus2','plus2','minus2','minus2','minus2','skip','skip','skip','extra','extra','extra'];
+  const body = st.cells.slice(1, st.cells.length-1).map((_,i)=>i+1);
+  for (const fx of fxPool){
+    const i = body[Math.floor(Math.random()*body.length)];
+    if (st.cells[i].fx === 'none') st.cells[i].fx = fx;
+  }
+  st.cells[st.cells.length-1].fx = 'finish';
+  // пара стрелок-телепортов
+  st.arrows = [];
+  const a1 = 10 + Math.floor(Math.random()*15), a2 = a1 + 8 + Math.floor(Math.random()*10);
+  if (a2 < st.cells.length-3){ st.arrows.push({from:a1, to:a2, kind:'fwd'}); st.arrows.push({from:a2+2, to:Math.max(0,a2-9), kind:'back'}); }
+}
+
+async function renderWalk(){
+  const area = $('game-area');
+  const st = party.state.walk || (party.state.walk = newWalkState());
+  if (!st.built){
+    if (myIndex() !== 0){
+      area.innerHTML = '<div class="card"><h2>🔨 Строим поле…</h2><p class="legend">Создатель партии («' + (party.host) + '») сейчас настраивает игровое поле: клетки, стрелки и эффекты. Ждём!</p></div>';
+      return;
+    }
+    renderWalkBuilder(area, st);
+    return;
+  }
+  renderWalkPlay(area, st);
+}
+
+function renderWalkBuilder(area, st){
+  area.innerHTML =
+    '<div class="card"><h2>🔨 Конструктор поля</h2>' +
+    '<div class="wtools">' +
+    '<button class="btn green on" data-m="place">🟦 Клетки</button>' +
+    '<button class="btn ghost" data-m="fx">✨ Эффект</button>' +
+    '<button class="btn ghost" data-m="fwd">➡️ Стрелка вперёд</button>' +
+    '<button class="btn ghost" data-m="back">↩️ Стрелка назад</button>' +
+    '<button class="btn ghost" data-m="erase">🗑 Убрать</button>' +
+    '</div>' +
+    '<div class="row"><button class="btn" id="w-tmpl">🎬 Готовый шаблон</button>' +
+    '<button class="btn" id="w-photo">🖼 Загрузить своё фото</button>' +
+    '<button class="btn red" id="w-done">Готово — играть!</button></div>' +
+    '<p class="legend" id="w-hint">Кликай по полю, чтобы ставить клетки по порядку. Кнопка «Эффект»: клик по клетке меняет её вид (обычная → +2 → −2 → пропуск хода → доп. ход). Стрелки: два клика — откуда и куда прыжок.</p>' +
+    '<div id="board"></div><input type="file" id="w-file" accept="image/*" style="display:none"></div>';
+  const board = $('board');
+  if (st.bg.type === 'photo'){
+    const img = document.createElement('img'); img.src = st.bg.src; board.appendChild(img);
+  }
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS,'svg');
+  svg.id = 'arrowsvg';
+  board.appendChild(svg);
+  drawWalkCells(board, st, true);
+  let mode = 'place', firstCell = null;
+  board.addEventListener('click', async e=>{
+    if (!party || party.state.walk !== st) return;
+    const rect = board.getBoundingClientRect();
+    const c = Math.floor((e.clientX-rect.left)/rect.width*COLS);
+    const r = Math.floor((e.clientY-rect.top)/rect.height*ROWS);
+    if (c<0||r<0||c>=COLS||r>=ROWS) return;
+    const idx = st.cells.findIndex(cl=>cl.c===c && cl.r===r);
+    if (mode==='place'){
+      if (idx<0){ st.cells.push({c:c, r:r, fx:'none'}); drawWalkCells(board, st, true); saveParty().catch(()=>{}); }
+    } else if (mode==='fx'){
+      if (idx>=0){
+        const cyc = ['none','plus2','minus2','skip','extra'];
+        const nxt = cyc[(cyc.indexOf(st.cells[idx].fx)+1)%cyc.length];
+        if (idx===0) st.cells[idx].fx = 'start';
+        else if (idx===st.cells.length-1) st.cells[idx].fx = 'finish';
+        else st.cells[idx].fx = nxt;
+        drawWalkCells(board, st, true); saveParty().catch(()=>{});
+      }
+    } else if (mode==='fwd' || mode==='back'){
+      if (idx>=0){
+        if (firstCell==null){ firstCell = idx; toast('Теперь кликни клетку, куда ведёт стрелка'); }
+        else if (firstCell!==idx){ st.arrows.push({from:firstCell, to:idx, kind: mode==='fwd'?'fwd':'back'}); firstCell=null; drawWalkCells(board, st, true); saveParty().catch(()=>{}); }
+      }
+    } else if (mode==='erase'){
+      if (idx>=0){ st.cells.splice(idx,1); st.arrows = st.arrows.filter(a=>a.from!==idx && a.to!==idx).map(a=>({from:a.from>idx?a.from-1:a.from, to:a.to>idx?a.to-1:a.to, kind:a.kind})); drawWalkCells(board, st, true); saveParty().catch(()=>{}); }
+    }
+  });
+  area.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click', ()=>{
+    mode = b.dataset.m; firstCell = null;
+    area.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on', x===b));
+  }));
+  $('w-tmpl').addEventListener('click', ()=>{ buildTemplate(st); drawWalkCells(board, st, true); saveParty().catch(()=>{}); });
+  $('w-photo').addEventListener('click', ()=>$('w-file').click());
+  $('w-file').addEventListener('change', e=>{
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        // сжимаем фото, чтобы партия не разрослась
+        const k = Math.min(1, 1400/Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width*k); cv.height = Math.round(img.height*k);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        st.bg = {type:'photo', src: cv.toDataURL('image/jpeg', 0.72)};
+        while(board.firstChild) board.removeChild(board.firstChild);
+        const im2 = document.createElement('img'); im2.src = st.bg.src; board.appendChild(im2);
+        const sv2 = document.createElementNS(svgNS,'svg'); sv2.id='arrowsvg'; board.appendChild(sv2);
+        drawWalkCells(board, st, true); saveParty().catch(()=>{});
+      };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  });
+  $('w-done').addEventListener('click', async ()=>{
+    if (st.cells.length < 5){ toast('Поставь хотя бы 5 клеток или возьми шаблон'); return; }
+    st.cells[0].fx = 'start';
+    st.cells[st.cells.length-1].fx = 'finish';
+    st.built = true;
+    st.pawns = {}; party.players.forEach(pl=>st.pawns[pl.pid]=0);
+    await saveParty();
+    toast('Поле готово! Бросайте кубик 🎲');
+  });
+}
+
+const FX_ICON = {plus2:'➕2', minus2:'➖2', skip:'⏭', extra:'🔁', start:'▶', finish:'🏁'};
+function drawWalkCells(board, st, builder){
+  // клетки
+  board.querySelectorAll('.cell, .pawns').forEach(x=>x.remove());
+  const svg = board.querySelector('#arrowsvg');
+  const W = 100/COLS, H = 100/ROWS;
+  st.cells.forEach((cl,i)=>{
+    const d = document.createElement('div');
+    d.className = 'cell' + (cl.fx==='start'?' start':cl.fx==='finish'?' finish':cl.fx==='plus2'?' plus2':cl.fx==='minus2'?' minus2':cl.fx==='skip'?' skip':cl.fx==='extra'?' extra':'');
+    d.style.left = (cl.c*W)+'%'; d.style.top = (cl.r*H)+'%';
+    d.style.width = W+'%'; d.style.height = H+'%';
+    d.textContent = (i+1);
+    const fx = document.createElement('span'); fx.className='fx'; fx.textContent = FX_ICON[cl.fx]||'';
+    d.appendChild(fx);
+    board.appendChild(d);
+  });
+  if (svg){
+    svg.innerHTML = '<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="context-stroke"/></marker></defs>';
+    st.arrows.forEach(a=>{
+      const f = st.cells[a.from], t = st.cells[a.to];
+      if (!f || !t) return;
+      const ln = document.createElementNS(svgNS,'line');
+      const x1=(f.c+0.5)*W, y1=(f.r+0.5)*H, x2=(t.c+0.5)*W, y2=(t.r+0.5)*H;
+      ln.setAttribute('x1',x1+'%'); ln.setAttribute('y1',y1+'%');
+      ln.setAttribute('x2',x2+'%'); ln.setAttribute('y2',y2+'%');
+      ln.setAttribute('stroke', a.kind==='fwd' ? '#2a9d8f' : '#d7263d');
+      ln.setAttribute('stroke-width','2.5'); ln.setAttribute('marker-end','url(#ah)');
+      svg.appendChild(ln);
+    });
+  }
+  // фишки игроков
+  const colors = ['#d7263d','#4a7fd4','#2a9d8f','#ffb347','#b56ad7','#e88bc4'];
+  if (st.pawns){
+    const pw = document.createElement('div'); pw.className='pawns';
+    party.players.forEach((pl,pi)=>{
+      const pos = st.pawns[pl.pid]||0;
+      const cell = st.cells[pos]; if (!cell) return;
+      const pc = document.createElement('div'); pc.className='pawn';
+      pc.style.background = colors[pi%colors.length];
+      const off = pi*7;
+      pc.style.left = (cell.c*W + W/2 - 2 + off) + '%';
+      pc.style.top = (cell.r*H + H/2 - 2) + '%';
+      pc.style.left = 'calc(' + (cell.c*W) + '% + ' + (W*0.25 + off) + 'px)';
+      pc.style.top = 'calc(' + (cell.r*H) + '% + ' + (H*0.25 + pi*2) + 'px)';
+      pw.appendChild(pc);
+    });
+    board.appendChild(pw);
+  }
+}
+
+/* ================= ХОДИЛКА: игра ================= */
+function renderWalkPlay(area, st){
+  if (!st.pawns) { st.pawns = {}; party.players.forEach(pl=>st.pawns[pl.pid]=0); }
+  const cur = party.players[st.turn];
+  area.innerHTML =
+    '<div class="card"><h2>🎲 Ходилка-бродилка</h2>' +
+    '<div class="row" style="margin-bottom:10px"><div id="dice">🎲</div>' +
+    '<div style="flex:1"><div id="w-turn" style="font-size:17px"></div><div id="w-me" style="font-size:14px;color:var(--dim)"></div></div>' +
+    '<button class="btn red" id="w-roll">Бросить кубик</button></div>' +
+    '<div id="board"></div><p class="legend">🏁 — финиш. ✨ «Эффект» на клетках: ➕2 — вперёд на 2, ➖2 — назад на 2, ⏭ — пропуск хода, 🔁 — дополнительный ход. Стрелки — телепорт.</p></div>';
+  const board = $('board');
+  if (st.bg && st.bg.type==='photo'){ const img=document.createElement('img'); img.src=st.bg.src; board.appendChild(img); }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.id='arrowsvg'; board.appendChild(svg);
+  drawWalkCells(board, st, false);
+  const rollBtn = $('w-roll');
+  const names = party.players.map(pl=>pl.nick).join(', ');
+  $('w-turn').innerHTML = 'Ход: <b></b>';
+  $('w-turn').querySelector('b').textContent = cur ? cur.nick : '?';
+  $('w-me').textContent = isMyTurn() ? 'Твой ход — бросай кубик!' : 'Ждём ход игрока…';
+  rollBtn.disabled = !isMyTurn();
+  if (st.skip && st.skip[myPid]) { $('w-me').textContent = '⏭ Пропуск хода у ' + (party.players[myIndex()]||{}).nick; }
+  rollBtn.addEventListener('click', async ()=>{
+    if (!isMyTurn()) return;
+    rollBtn.disabled = true;
+    const dice = $('dice');
+    dice.classList.add('rolling');
+    const n = 1 + Math.floor(Math.random()*6);
+    dice.textContent = '🎲';
+    await new Promise(r=>setTimeout(r, 350));
+    dice.classList.remove('rolling');
+    dice.textContent = n;
+    const me = myIndex(), mePid = party.players[me].pid;
+    const total = st.cells.length;
+    let pos = (st.pawns[mePid]||0) + n;
+    if (pos >= total-1){ st.pawns[mePid] = total-1; st.skip = st.skip||{}; st.skip[mePid]=false; await saveParty(); winGame(); return; }
+    let guard = 0, extra = false;
+    while (guard++ < 6){
+      const arrow = st.arrows.find(a=>a.from===pos);
+      if (arrow){ pos = arrow.to; continue; }
+      const fx = st.cells[pos] ? st.cells[pos].fx : 'none';
+      if (fx==='plus2' && pos < total-1){ pos = Math.min(pos+2, total-1); continue; }
+      if (fx==='minus2'){ pos = Math.max(0, pos-2); continue; }
+      if (fx==='extra') extra = true;
+      if (fx==='skip'){ st.skip = st.skip||{}; st.skip[mePid] = true; }
+      break;
+    }
+    st.pawns[mePid] = pos;
+    if (pos >= total-1){ st.pawns[mePid] = total-1; await saveParty(); winGame(); return; }
+    if (extra){ toast('🔁 Дополнительный ход!'); }
+    else if (!(st.skip||{})[mePid]) st.turn = (me+1) % party.players.length;
+    await saveParty();
+    drawWalkCells(board, st, false);
+    $('w-turn').querySelector('b').textContent = party.players[st.turn].nick;
+    $('w-me').textContent = isMyTurn() ? 'Твой ход!' : 'Ждём ход игрока…';
+    rollBtn.disabled = !isMyTurn();
+  });
+}
+
+/* ================= МОРСКОЙ БОЙ ================= */
+const FLEET = [4,3,3,2,2,2,1,1,1,1];
+function newSeaState(){
+  return {turn:0, done:[], sea:{}};
+}
+function seaPlaceRandom(){
+  const ships = [];
+  const busy = new Set();
+  for (const size of FLEET){
+    for (let attempt=0; attempt<500; attempt++){
+      const horiz = Math.random()<0.5;
+      const r0 = Math.floor(Math.random()*10), c0 = Math.floor(Math.random()*10);
+      const cells = [];
+      let ok = true;
+      for (let i=0;i<size;i++){
+        const r = r0 + (horiz?0:i), c = c0 + (horiz?i:0);
+        if (r>9||c>9){ ok=false; break; }
+        const id = r*10+c;
+        for (let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){
+          const nr=r+dr, nc=c+dc;
+          if (nr>=0&&nr<10&&nc>=0&&nc<10 && busy.has(nr*10+nc)) ok=false;
+        }
+        if (!ok) break;
+        cells.push(id);
+      }
+      if (ok){ cells.forEach(x=>busy.add(x)); ships.push({cells:cells, sunk:false}); break; }
+    }
+  }
+  return ships;
+}
+function seaCanPlace(ships, cells){
+  const busy = new Set();
+  ships.forEach(s=>s.cells.forEach(x=>busy.add(x)));
+  for (const id of cells){
+    const r = Math.floor(id/10), c = id%10;
+    for (let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){
+      const nr=r+dr, nc=c+dc;
+      if (nr>=0&&nr<10&&nc>=0&&nc<10 && busy.has(nr*10+nc)) return false;
+    }
+  }
+  return true;
+}
+function renderSea(){
+  const area = $('game-area');
+  const st = party.state.sea || (party.state.sea = newSeaState());
+  if (!st.sea[myPid]) st.sea[myPid] = null; // ещё не расставил
+  if (party.state.winner != null){ renderSeaResult(area, st); return; }
+  if (st.done.length < party.players.length || !st.sea[myPid]){
+    renderSeaPlace(area, st);
+  } else {
+    renderSeaBattle(area, st);
+  }
+}
+function seaTable(container, opts){
+  const t = document.createElement('table');
+  t.className = 'sea' + (opts.dead ? ' dead' : '');
+  for (let r=0;r<10;r++){
+    const tr = document.createElement('tr');
+    for (let c=0;c<10;c++){
+      const td = document.createElement('td');
+      td.dataset.id = r*10+c;
+      if (opts.paint) opts.paint(td, r*10+c);
+      if (opts.click) td.addEventListener('click', ()=>opts.click(r*10+c));
+      tr.appendChild(td);
+    }
+    t.appendChild(tr);
+  }
+  container.appendChild(t);
+  return t;
+}
+function renderSeaPlace(area, st){
+  let horiz = true, draft = [];
+  area.innerHTML =
+    '<div class="card"><h2>🚢 Расставь свой флот</h2>' +
+    '<p class="legend">Корабли: 1×4, 2×3, 3×2, 4×1. Корабли не должны касаться друг друга даже углами. Кликай по полю — корабль ставится вправо/вниз.</p>' +
+    '<div class="row"><button class="btn ghost" id="s-rot">🔄 Повернуть: ' + (horiz?'↔':'↕') + '</button>' +
+    '<button class="btn" id="s-rand">Случайно</button><button class="btn green" id="s-ok">Готов!</button></div>' +
+    '<div class="sea-wrap" style="margin-top:12px"><div><div class="sea-title">Твоё поле</div><div id="s-mine"></div><div class="legend" id="s-left"></div></div></div></div>';
+  let mine = st.sea[myPid] ? st.sea[myPid].ships.map(s=>({cells:s.cells.slice(), sunk:false})) : [];
+  const table = seaTable($('s-mine'), {
+    paint: td=>{
+      const id = +td.dataset.id;
+      if (mine.some(s=>s.cells.includes(id))) td.classList.add('ship');
+    },
+    click: id=>place(id)
+  });
+  function paint(){
+    table.querySelectorAll('td').forEach(td=>{
+      td.classList.toggle('ship', mine.some(s=>s.cells.includes(+td.dataset.id)));
+      td.textContent = '';
+    });
+    const need = FLEET.slice(mine.length);
+    $('s-left').textContent = mine.length < FLEET.length ? 'Осталось поставить: ' + need.join(', ').replace(/(\d),/g,'$1×').replace(/, /g,', ') + '-палубные' : 'Флот готов!';
+  }
+  function place(id){
+    if (mine.length >= FLEET.length) return;
+    const size = FLEET[mine.length];
+    const cells = [];
+    for (let i=0;i<size;i++){
+      const r = Math.floor(id/10) + (horiz?0:i), c = id%10 + (horiz?i:0);
+      if (r>9||c>9) { toast('Корабль не влезает — поверни или поставь в другое место'); return; }
+      cells.push(r*10+c);
+    }
+    if (!seaCanPlace(mine, cells)){ toast('Корабли не должны касаться даже углами!'); return; }
+    mine.push({cells:cells, sunk:false});
+    paint();
+  }
+  $('s-rot').addEventListener('click', ()=>{ horiz=!horiz; $('s-rot').textContent='🔄 Повернуть: ' + (horiz?'↔':'↕'); });
+  $('s-rand').addEventListener('click', ()=>{ mine = seaPlaceRandom(); paint(); });
+  $('s-ok').addEventListener('click', async ()=>{
+    if (mine.length < FLEET.length){ toast('Далеко не все корабли расставлены'); return; }
+    st.sea[myPid] = {ships:mine, shots:new Array(100).fill(0)};
+    if (!st.done.includes(myPid)) st.done.push(myPid);
+    await saveParty();
+    toast('Флот готов! Ждём остальных…');
+  });
+  paint();
+}
+function renderSeaBattle(area, st){
+  const me = party.players[myIndex()];
+  const mine = st.sea[myPid];
+  const foePid = party.players[st.turn].pid;
+  const foe = st.sea[foePid];
+  area.innerHTML = '<div class="card"><h2>🚢 Морской бой</h2><div id="s-status" style="font-size:17px;margin-bottom:10px"></div>' +
+    '<div class="sea-wrap"><div><div class="sea-title">Твой флот</div><div id="s-mine"></div></div>' +
+    '<div><div class="sea-title">Флот противника</div><div id="s-foe"></div></div></div></div>';
+  const stEl = $('s-status');
+  const isMy = isMyTurn() && foe;
+  stEl.innerHTML = isMy ? '🎯 Твой выстрел! Стреляй по полю противника.' : '⏳ Ход игрока: ';
+  if (!isMy){ const b=document.createElement('b'); b.textContent = party.players[st.turn].nick; stEl.appendChild(b); }
+  seaTable($('s-mine'), {dead:true, paint: td=>{
+    const id = +td.dataset.id;
+    const onShip = mine.ships.some(s=>s.cells.includes(id));
+    const shot = mine.shots[id];
+    if (onShip) td.classList.add('ship');
+    if (shot===1) { td.classList.add('miss'); td.textContent='•'; }
+    if (shot===2) { td.classList.add('hit'); td.textContent='✕'; }
+  }});
+  seaTable($('s-foe'), {dead: !isMy, paint: td=>{
+    const id = +td.dataset.id;
+    const shot = foe.shots[id];
+    if (shot===1){ td.classList.add('miss'); td.textContent='•'; }
+    if (shot===2){ td.classList.add('hit'); td.textContent='✕'; }
+    foe.ships.forEach(s=>{ if (s.sunk && s.cells.includes(id)) td.classList.add('sunk'); });
+  }, click: id=>fire(id)});
+  async function fire(id){
+    if (!isMyTurn() || foe.shots[id] !== 0) return;
+    foe.shots[id] = 1;
+    let hit = false;
+    for (const s of foe.ships){
+      if (s.cells.includes(id)){
+        hit = true; foe.shots[id] = 2;
+        if (s.cells.every(x=>foe.shots[x]===2)){
+          s.sunk = true;
+          // обводим потопленный корабль промахами
+          for (const x of s.cells){
+            const r = Math.floor(x/10), c = x%10;
+            for (let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){
+              const nr=r+dr, nc=c+dc;
+              if (nr>=0&&nr<10&&nc>=0&&nc<10 && foe.shots[nr*10+nc]===0) foe.shots[nr*10+nc]=1;
+            }
+          }
+          party.chat.push({sys:true, text:'💥 ' + me.nick + ' потопил корабль!', t:Date.now()});
+        }
+        break;
+      }
+    }
+    if (!hit) st.turn = (st.turn+1) % party.players.length;
+    const foeDead = foe.ships.every(s=>s.sunk);
+    if (foeDead){ await saveParty(); winGame(); return; }
+    await saveParty();
+    renderSea();
+  }
+}
+function renderSeaResult(area, st){
+  area.innerHTML = '<div class="card"><h2>🚢 Морской бой</h2><p>Игра завершена. 🎄</p></div>';
+}
+
+/* ================= ШАХМАТЫ ================= */
+const GL = {wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
+const DIRS = {R:[[1,0],[-1,0],[0,1],[0,-1]], B:[[1,1],[1,-1],[-1,1],[-1,-1]]};
+function newChessState(){
+  const b = new Array(64).fill('');
+  const back = ['R','N','B','Q','K','B','N','R'];
+  for (let c=0;c<8;c++){ b[c]='b'+back[c]; b[8+c]='bP'; b[48+c]='wP'; b[56+c]='w'+back[c]; }
+  return {chess:{board:b, turn:'w', cast:{wK:true,wQ:true,bK:true,bQ:true}, last:null}};
+}
+function chColor(p){ return p ? p[0] : ''; }
+function chInside(r,c){ return r>=0&&r<8&&c>=0&&c<8; }
+function chPseudo(b, side){
+  const out = [];
+  for (let i=0;i<64;i++){
+    const p = b[i]; if (!p || chColor(p)!==side) continue;
+    const r = Math.floor(i/8), c = i%8;
+    const t = p[1];
+    const push = (rr,cc)=>{ if (chInside(rr,cc)){ const id=rr*8+cc; if (!b[id] || chColor(b[id])!==side) out.push({from:i,to:id}); } };
+    if (t==='P'){
+      const d = side==='w' ? -1 : 1;
+      const start = side==='w' ? 6 : 1;
+      if (chInside(r+d,c) && !b[(r+d)*8+c]){
+        out.push({from:i,to:(r+d)*8+c});
+        if (r===start && !b[(r+2*d)*8+c]) out.push({from:i,to:(r+2*d)*8+c});
+      }
+      for (const dc of [-1,1]){
+        if (chInside(r+d,c+dc)){
+          const id=(r+d)*8+c+dc;
+          if (b[id] && chColor(b[id])!==side) out.push({from:i,to:id});
+        }
+      }
+    } else if (t==='N'){
+      for (const [dr,dc] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]) push(r+dr,c+dc);
+    } else if (t==='K'){
+      for (let dr=-1;dr<=1;dr++) for (let dc=-1;dc<=1;dc++){ if (dr||dc) push(r+dr,c+dc); }
+    } else {
+      const dirs = t==='Q' ? DIRS.R.concat(DIRS.B) : DIRS[t];
+      for (const [dr,dc] of dirs){
+        let rr=r+dr, cc=c+dc;
+        while (chInside(rr,cc)){
+          const id = rr*8+cc;
+          if (b[id]){ if (chColor(b[id])!==side) out.push({from:i,to:id}); break; }
+          out.push({from:i,to:id}); rr+=dr; cc+=dc;
+        }
+      }
+    }
+  }
+  // рокировка
+  const cst = party.state.chess.cast;
+  const home = side==='w' ? 60 : 4;
+  if (b[home]===side+'K' && !chInCheck(b, side)){
+    if (cst[side+'K'] && !b[home+1] && !b[home+2] && b[home+3]===side+'R' &&
+        !chAttacked(b, home+1, chColor(side)==='w'?'b':'w') && !chAttacked(b, home+2, side==='w'?'b':'w'))
+      out.push({from:home,to:home+2,cast:true});
+    if (cst[side+'Q'] && !b[home-1] && !b[home-2] && !b[home-3] && b[home-4]===side+'R' &&
+        !chAttacked(b, home-1, side==='w'?'b':'w') && !chAttacked(b, home-2, side==='w'?'b':'w'))
+      out.push({from:home,to:home-2,cast:true});
+  }
+  return out;
+}
+function chAttacked(b, sq, by){
+  const r = Math.floor(sq/8), c = sq%8;
+  // пешки
+  const pd = by==='w' ? 1 : -1;
+  for (const dc of [-1,1]){
+    if (chInside(r+pd,c+dc) && b[(r+pd)*8+c+dc]===by+'P') return true;
+  }
+  // кони
+  for (const [dr,dc] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]){
+    if (chInside(r+dr,c+dc) && b[(r+dr)*8+c+dc]===by+'N') return true;
+  }
+  // король
+  for (let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){
+    if ((dr||dc) && chInside(r+dr,c+dc) && b[(r+dr)*8+c+dc]===by+'K') return true;
+  }
+  // линии: ладьи и ферзь
+  for (const [dr,dc] of DIRS.R){
+    let rr=r+dr, cc=c+dc;
+    while (chInside(rr,cc)){
+      const p = b[rr*8+cc];
+      if (p){ if (chColor(p)===by && (p[1]==='R'||p[1]==='Q')) return true; break; }
+      rr+=dr; cc+=dc;
+    }
+  }
+  // диагонали: слоны и ферзь
+  for (const [dr,dc] of DIRS.B){
+    let rr=r+dr, cc=c+dc;
+    while (chInside(rr,cc)){
+      const p = b[rr*8+cc];
+      if (p){ if (chColor(p)===by && (p[1]==='B'||p[1]==='Q')) return true; break; }
+      rr+=dr; cc+=dc;
+    }
+  }
+  return false;
+}
+function chFindKing(b, side){ return b.indexOf(side+'K'); }
+function chInCheck(b, side){
+  const k = chFindKing(b, side);
+  if (k<0) return true;
+  return chAttacked(b, k, side==='w'?'b':'w');
+}
+function chMove(b, m){
+  const nb = b.slice();
+  const p = nb[m.from];
+  nb[m.from] = '';
+  if (m.cast){
+    const home = p[0]==='w' ? 60 : 4;
+    if (m.to === home+2){ nb[home+1] = nb[home+3]; nb[home+3]=''; }
+    else { nb[home-1] = nb[home-4]; nb[home-4]=''; }
+  }
+  nb[m.to] = (p[1]==='P' && (Math.floor(m.to/8)===0 || Math.floor(m.to/8)===7)) ? p[0]+'Q' : p;
+  return nb;
+}
+function chLegal(b, side){
+  return chPseudo(b, side).filter(m=>!chInCheck(chMove(b,m), side));
+}
+function renderChess(){
+  const area = $('game-area');
+  const st = party.state.chess || (party.state.chess = newChessState().chess);
+  if (party.state.winner != null){ area.innerHTML = '<div class="card"><h2>♟ Шахматы</h2><p>Игра завершена. 🎄</p></div>'; return; }
+  const legal = chLegal(st.board, st.turn);
+  const inCheck = chInCheck(st.board, st.turn);
+  const names = {w:'белые', b:'чёрные'};
+  // кто каким цветом: чётные игроки — белые
+  const sideOf = pi => pi%2===0 ? 'w' : 'b';
+  const mySide = sideOf(myIndex());
+  const turnIdx = st.turn==='w' ? 0 : 1;
+  const cur = party.players[turnIdx];
+  area.innerHTML = '<div class="card"><h2>♟ Шахматы</h2>' +
+    '<div id="chess-status"></div><div class="chess" id="chessboard"></div>' +
+    '<p class="legend">Белыми играет первый участник, чёрными — второй. Победа — мат или если у соперника нет ходов.</p></div>';
+  const stat = $('chess-status');
+  const myTurnToMove = cur && cur.pid===myPid && sideOf(turnIdx)===st.turn;
+  stat.textContent = (inCheck ? 'ШАХ! ' : '') + 'Ход ' + names[st.turn] + ' — ' + (cur?cur.nick:'?');
+  if (legal.length===0){
+    stat.textContent = inCheck ? 'Мат!' : 'Пат — ничья.';
+    // корректно вычислим
+    const loser = st.turn;
+    const winner = loser==='w' ? 'b':'w';
+    const wIdx = party.players.findIndex((pl,i)=>sideOf(i)===winner);
+    if (wIdx>=0){ party.state.turn = wIdx; winGame(); }
+    return;
+  }
+  const board = $('chessboard');
+  let sel = -1;
+  const lastMv = st.last || {};
+  function draw(){
+    board.innerHTML = '';
+    const moves = sel>=0 ? chLegal(st.board, st.turn).filter(m=>m.from===sel) : [];
+    for (let i=0;i<64;i++){
+      const r = Math.floor(i/8), c = i%8;
+      const sq = document.createElement('div');
+      sq.className = 'csq ' + ((r+c)%2 ? 'd':'l');
+      if (i===sel) sq.classList.add('sel');
+      if (lastMv.from===i || lastMv.to===i) sq.classList.add('lastmv');
+      if (moves.some(m=>m.to===i)) sq.classList.add('mv');
+      const p = st.board[i];
+      if (p){ const s=document.createElement('span'); s.className = p[0]==='w'?'wp':'bp'; s.textContent = GL[p]; sq.appendChild(s); }
+      sq.addEventListener('click', async ()=>{
+        if (st.turn !== sideOf(turnIdx) || !cur || cur.pid!==myPid) return;
+        if (sel>=0){
+          const m = chLegal(st.board, st.turn).find(m=>m.from===sel && m.to===i);
+          if (m){
+            if (st.board[m.from][1]==='K'){ st.cast[st.turn+'K']=false; st.cast[st.turn+'Q']=false; }
+            if (st.board[m.from][1]==='R'){
+              if (m.from===63) st.cast.wK=false; if (m.from===56) st.cast.wQ=false;
+              if (m.from===7) st.cast.bK=false; if (m.from===0) st.cast.bQ=false;
+            }
+            st.board = chMove(st.board, m);
+            st.last = {from:m.from, to:m.to};
+            st.turn = st.turn==='w'?'b':'w';
+            await saveParty();
+            renderChess();
+            return;
+          }
+        }
+        const p = st.board[i];
+        if (p && chColor(p)===st.turn){ sel = (sel===i ? -1 : i); draw(); }
+      });
+      board.appendChild(sq);
+    }
+  }
+  draw();
+}
+
+/* ================= ОБЩАЯ СКАЗКА ================= */
+function renderStory(){
+  const area = $('game-area');
+  const st = party.state;
+  const total = st.storyTotal || 5;
+  st.storyParts = st.storyParts || [];
+  const parts = st.storyParts;
+  if (party.state.winner != null || parts.length >= total){
+    if (party.state.winner == null){ party.state.winner = -1; saveParty().catch(()=>{}); }
+    const full = parts.map(p=>p.text).join(' ');
+    area.innerHTML = '<div class="card"><h2>📖 Наша сказка</h2>' +
+      '<div id="story-full"></div><p class="legend">Сказка готова! Партия закрыта.</p></div>';
+    $('story-full').textContent = full || 'Сказка ещё не написана.';
+    return;
+  }
+  const turnIdx = parts.length % party.players.length;
+  const cur = party.players[turnIdx];
+  const isMy = cur.pid===myPid;
+  const prev = parts.length ? parts[parts.length-1].text : '';
+  const last3 = prev ? prev.trim().split(/\s+/).slice(-3).join(' ') : '';
+  area.innerHTML = '<div class="card"><h2>📖 Общая сказка</h2>' +
+    '<p class="legend">Предложение ' + (parts.length+1) + ' из ' + total + '. Каждый пишет, не видя чужих слов — видно только три последних.</p>' +
+    '<div id="story-last3"></div><textarea id="story-in" rows="3" maxlength="300" placeholder="Твоё предложение…"></textarea>' +
+    '<div class="row" style="margin-top:10px"><button class="btn green" id="story-go">Отправить предложение</button></div></div>';
+  const l3 = $('story-last3');
+  if (last3){
+    const dots = document.createElement('span'); dots.className='dots'; dots.textContent='… ';
+    l3.appendChild(dots); l3.appendChild(document.createTextNode(last3));
+  } else l3.textContent = 'Начните сказку: первое предложение за «' + cur.nick + '» ✍️';
+  const inp = $('story-in'), btn = $('story-go');
+  if (!isMy){ inp.disabled = true; btn.disabled = true; inp.placeholder = 'Сейчас пишет «' + cur.nick + '» — ждём…'; }
+  btn.addEventListener('click', async ()=>{
+    const text = inp.value.trim();
+    if (!isMy) return;
+    if (text.length < 5){ toast('Напиши предложение подлиннее'); return; }
+    parts.push({pid:myPid, nick:myNick||'Игрок', text:text});
+    if (parts.length >= total){ party.state.winner = -1; party.chat.push({sys:true, text:'📖 Сказка готова! Смотри результат.', t:Date.now()}); }
+    await saveParty();
+    renderStory();
+  });
+}
+
+/* ================= ЗАПУСК ИГРЫ ================= */
+function startGameEngine(p){
+  if (!p.state) p.state = {};
+  if (p.game==='walk' && !p.state.walk) p.state.walk = newWalkState();
+  if (p.game==='sea' && !p.state.sea) p.state.sea = newSeaState();
+  if (p.game==='chess' && !p.state.chess) p.state.chess = newChessState().chess;
+}
+/* ================= САМОПРОВЕРКА ================= */
+window.__selftest = function(){
+  const out = [];
+  try {
+    // 1. морской бой: случайная расстановка валидна и не касается
+    const ships = seaPlaceRandom();
+    if (ships.length !== 10) out.push('ОШИБКА: флот ' + ships.length + ' из 10');
+    for (let i=0;i<ships.length;i++) for (let j=i+1;j<ships.length;j++){
+      for (const a of ships[i].cells) for (const b of ships[j].cells){
+        if (Math.abs(Math.floor(a/10)-Math.floor(b/10))<=1 && Math.abs(a%10-b%10)<=1) out.push('ОШИБКА: корабли касаются');
+      }
+    }
+    // 2. морской бой: ручная постановка рядом запрещена
+    const one = [{cells:[0], sunk:false}];
+    if (seaCanPlace(one, [11])) out.push('ОШИБКА: разрешили поставить корабль по диагонали');
+    if (!seaCanPlace(one, [30])) out.push('ОШИБКА: запретили поставить корабль на свободное место');
+    // 3. шахматы: ход, подставляющий короля, запрещён
+    const p2 = {state:{chess:null}};
+    party = p2;
+    const cs = newChessState().chess;
+    p2.state.chess = cs;
+    // позиция: белый король e1, ладья e8, пешка e2 — ход пешки e3 запрещён (открывает короля? нет, ладья на e-линии — запрещён)
+    cs.board.fill(''); cs.board[4]='wK'; cs.board[60]='bR'; cs.board[12]='wP';
+    const legal = chLegal(cs.board, 'w');
+    if (legal.some(m=>m.from===12)) out.push('ОШИБКА: пешка может уйти с линии удара');
+    if (!legal.some(m=>m.from===4 && m.to===3)) out.push('ОШИБКА: король не может уйти от ладьи');
+    // 4. мат: белый король a1, чёрные ладьи a8 и b8
+    cs.board.fill(''); cs.board[0]='wK'; cs.board[56]='bR'; cs.board[57]='bR';
+    if (chLegal(cs.board,'w').length !== 0) out.push('ОШИБКА: не признали мат');
+    // 5. ходилка: шаблон корректен
+    const w = newWalkState(); buildTemplate(w);
+    if (w.cells.length !== 60) out.push('ОШИБКА: в шаблоне ' + w.cells.length + ' клеток');
+    if (w.cells[0].fx !== 'start') out.push('ОШИБКА: нет старта');
+    if (w.cells[w.cells.length-1].fx !== 'finish') out.push('ОШИБКА: нет финиша');
+  } catch(e){ out.push('ОШИБКА исключение: ' + e); }
+  party = null;
+  return out.length ? out.join('; ') : 'ОК';
+};
+
+/* старт */
+(function init(){
+  if (!myNick){
+    const n = localStorage.getItem('po_nick') || '';
+    $('nick').value = n;
+  }
+})();
+</script>
+</body>
+</html>
